@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0f1e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Azur" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Azur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0a0f1e;
+      --sky: #1a2744;
+      --azure: #2563eb;
+      --azure-light: #60a5fa;
+      --azure-glow: rgba(37, 99, 235, 0.18);
+      --cream: #f0ede8;
+      --mist: #c8d8f0;
+      --glass: rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.09);
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: 'DM Mono', monospace;
+      overflow: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 80%, rgba(37,99,235,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 20%, rgba(96,165,250,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse 100% 80% at 50% 50%, rgba(10,15,30,0.95) 0%, transparent 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(37,99,235,0.025) 40px, rgba(37,99,235,0.025) 41px),
+        repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(37,99,235,0.025) 40px, rgba(37,99,235,0.025) 41px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- SCREENS ---- */
+    .screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      animation: fadeIn 0.5s ease;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---- API KEY SCREEN ---- */
+    #screen-key {
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .logo-mark {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 1.5rem;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--azure) 0%, #1d4ed8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 40px rgba(37,99,235,0.4), 0 0 80px rgba(37,99,235,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .logo-mark::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    }
+    .logo-mark svg { width: 36px; height: 36px; }
+
+    .app-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: var(--cream);
+      margin-bottom: 0.3rem;
+    }
+    .app-tagline {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--mist);
+      opacity: 0.6;
+      margin-bottom: 3rem;
+    }
+
+    .key-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 2rem;
+      backdrop-filter: blur(20px);
+    }
+
+    .key-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--azure-light);
+      margin-bottom: 0.8rem;
+      display: block;
+    }
+
+    .key-input-wrap {
+      position: relative;
+      margin-bottom: 1.2rem;
+    }
+    .key-input {
+      width: 100%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      color: var(--cream);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .key-input::placeholder { color: rgba(255,255,255,0.2); }
+    .key-input:focus {
+      border-color: var(--azure);
+      box-shadow: 0 0 0 3px var(--azure-glow);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--azure);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover {
+      background: #1d4ed8;
+      box-shadow: 0 0 20px rgba(37,99,235,0.4);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .key-note {
+      margin-top: 1rem;
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.3);
+      line-height: 1.6;
+      letter-spacing: 0.04em;
+    }
+
+    /* ---- HOME SCREEN ---- */
+    #screen-home {
+      padding: 0;
+    }
+
+    .home-header {
+      padding: 3rem 1.5rem 2rem;
+      text-align: center;
+    }
+    .home-header .app-name { margin-bottom: 0.2rem; }
+    .home-header .app-tagline { margin-bottom: 0; }
+
+    .mode-grid {
+      padding: 1rem 1.2rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .mode-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem 1.4rem;
+      cursor: pointer;
+      transition: border-color 0.25s, background 0.25s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      text-align: left;
+      width: 100%;
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .mode-card:hover { border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.06); transform: translateY(-1px); }
+    .mode-card:hover::before { opacity: 1; }
+    .mode-card:active { transform: scale(0.98); }
+
+    .mode-card[data-mode="humanize"]::before  { background: radial-gradient(circle at 20% 50%, rgba(16,185,129,0.08) 0%, transparent 70%); }
+    .mode-card[data-mode="detect"]::before    { background: radial-gradient(circle at 20% 50%, rgba(245,158,11,0.08) 0%, transparent 70%); }
+    .mode-card[data-mode="write"]::before     { background: radial-gradient(circle at 20% 50%, rgba(96,165,250,0.08) 0%, transparent 70%); }
+
+    .mode-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.3rem;
+    }
+    .mode-card[data-mode="humanize"] .mode-icon { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.2); }
+    .mode-card[data-mode="detect"]   .mode-icon { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.2); }
+    .mode-card[data-mode="write"]    .mode-icon { background: rgba(96,165,250,0.12); border: 1px solid rgba(96,165,250,0.2); }
+
+    .mode-info { flex: 1; }
+    .mode-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--cream);
+      margin-bottom: 0.3rem;
+      letter-spacing: 0.02em;
+    }
+    .mode-desc {
+      font-size: 0.68rem;
+      line-height: 1.5;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.03em;
+    }
+
+    .mode-arrow {
+      color: rgba(255,255,255,0.2);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .home-footer {
+      padding: 1rem 1.5rem 1.5rem;
+      text-align: center;
+    }
+    .key-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.9rem;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.3);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .key-badge:hover { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.5); }
+    .key-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 6px var(--success); }
+
+    /* ---- WORK SCREENS ---- */
+    #screen-humanize, #screen-detect, #screen-write {
+      flex-direction: column;
+    }
+
+    .work-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.2rem 1.2rem 0.8rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .btn-back {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: var(--cream);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .btn-back:hover { background: rgba(255,255,255,0.08); }
+
+    .work-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+    }
+
+    .work-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem 1.2rem;
+      gap: 0.8rem;
+      overflow: hidden;
+    }
+
+    .textarea-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--azure-light);
+      opacity: 0.7;
+      margin-bottom: 0.3rem;
+      display: block;
+    }
+
+    .text-area {
+      width: 100%;
+      flex: 1;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 1rem;
+      color: var(--cream);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .text-area::placeholder { color: rgba(255,255,255,0.18); }
+    .text-area:focus {
+      border-color: rgba(37,99,235,0.4);
+      box-shadow: 0 0 0 3px var(--azure-glow);
+    }
+
+    .char-count {
+      font-size: 0.62rem;
+      color: rgba(255,255,255,0.2);
+      text-align: right;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-run {
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+    .btn-run:active { transform: scale(0.98); }
+    .btn-run:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-humanize { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+    .btn-humanize:hover:not(:disabled) { background: rgba(16,185,129,0.25); box-shadow: 0 0 20px rgba(16,185,129,0.2); }
+
+    .btn-detect { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; }
+    .btn-detect:hover:not(:disabled) { background: rgba(245,158,11,0.25); box-shadow: 0 0 20px rgba(245,158,11,0.2); }
+
+    .btn-write { background: rgba(96,165,250,0.15); border: 1px solid rgba(96,165,250,0.3); color: var(--azure-light); }
+    .btn-write:hover:not(:disabled) { background: rgba(96,165,250,0.25); box-shadow: 0 0 20px rgba(96,165,250,0.2); }
+
+    /* Result panel */
+    .result-panel {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      overflow: hidden;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .result-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+    }
+    .btn-copy {
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--cream);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-copy:hover { background: rgba(255,255,255,0.08); }
+    .btn-copy.copied { border-color: var(--success); color: #6ee7b7; }
+
+    .result-text {
+      font-size: 0.78rem;
+      line-height: 1.7;
+      color: var(--cream);
+      white-space: pre-wrap;
+      overflow-y: auto;
+      max-height: 180px;
+    }
+
+    /* Detection bars */
+    .detect-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .detect-row { display: flex; flex-direction: column; gap: 0.3rem; }
+    .detect-meta { display: flex; justify-content: space-between; align-items: center; }
+    .detect-name { font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .detect-pct  { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; }
+
+    .bar-track {
+      height: 6px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .bar-human  .bar-fill { background: linear-gradient(90deg, #10b981, #34d399); box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+    .bar-ai     .bar-fill { background: linear-gradient(90deg, #ef4444, #f87171); box-shadow: 0 0 8px rgba(239,68,68,0.5); }
+    .bar-mixed  .bar-fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); box-shadow: 0 0 8px rgba(245,158,11,0.5); }
+
+    .detect-verdict {
+      margin-top: 0.5rem;
+      padding: 0.8rem;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      letter-spacing: 0.03em;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Error */
+    .error-msg {
+      padding: 0.8rem 1rem;
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 10px;
+      color: #fca5a5;
+      font-size: 0.72rem;
+      line-height: 1.5;
+    }
+
+    /* Write screen */
+    .prompt-row {
+      display: flex;
+      gap: 0.6rem;
+    }
+    .prompt-input {
+      flex: 1;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      color: var(--cream);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .prompt-input::placeholder { color: rgba(255,255,255,0.2); }
+    .prompt-input:focus { border-color: rgba(96,165,250,0.4); box-shadow: 0 0 0 3px rgba(96,165,250,0.08); }
+
+    .write-result-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 99px; }
+
+    /* Safe area for iPhone */
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 1rem); }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ SCREEN: API KEY ═══ -->
+  <div class="screen active" id="screen-key">
+    <div class="logo-mark">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 6C11.373 6 6 11.373 6 18s5.373 12 12 12 12-5.373 12-12S24.627 6 18 6z" fill="rgba(255,255,255,0.1)"/>
+        <path d="M18 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-5 8a2 2 0 1 1 4 0 2 2 0 0 1-4 0zm8 0a2 2 0 1 1 4 0 2 2 0 0 1-4 0zm-4 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" fill="white" opacity="0.9"/>
+      </svg>
+    </div>
+    <div class="app-name">Azur</div>
+    <div class="app-tagline">Intelligence · Humanisée</div>
+
+    <div class="key-card">
+      <label class="key-label" for="apiKeyInput">Clé API Anthropic</label>
+      <div class="key-input-wrap">
+        <input
+          id="apiKeyInput"
+          class="key-input"
+          type="password"
+          placeholder="sk-ant-api03-..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <button class="btn-primary" id="btnEnter">Accéder →</button>
+      <p class="key-note">
+        Votre clé reste dans votre appareil et n'est jamais transmise ailleurs qu'à l'API Anthropic.
+        Obtenez-la sur console.anthropic.com.
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: HOME ═══ -->
+  <div class="screen" id="screen-home">
+    <div class="home-header">
+      <div class="app-name">Azur</div>
+      <div class="app-tagline">Intelligence · Humanisée</div>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-card" data-mode="humanize">
+        <div class="mode-icon">✦</div>
+        <div class="mode-info">
+          <div class="mode-title">Humaniser</div>
+          <div class="mode-desc">Transforme un texte IA en écriture authentiquement humaine — invisible aux détecteurs.</div>
+        </div>
+        <div class="mode-arrow">›</div>
+      </button>
+
+      <button class="mode-card" data-mode="detect">
+        <div class="mode-icon">◎</div>
+        <div class="mode-info">
+          <div class="mode-title">Détecter</div>
+          <div class="mode-desc">Analyse un texte et indique son taux d'humanité, d'IA et de mixte — comme GPTZero.</div>
+        </div>
+        <div class="mode-arrow">›</div>
+      </button>
+
+      <button class="mode-card" data-mode="write">
+        <div class="mode-icon">✎</div>
+        <div class="mode-info">
+          <div class="mode-title">Écrire humain</div>
+          <div class="mode-desc">Génère directement du contenu écrit avec la voix et les imperfections d'un humain réel.</div>
+        </div>
+        <div class="mode-arrow">›</div>
+      </button>
+    </div>
+
+    <div class="home-footer safe-bottom">
+      <div class="key-badge" id="keyBadge">
+        <div class="key-dot"></div>
+        <span>API connectée — changer</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: HUMANIZE ═══ -->
+  <div class="screen" id="screen-humanize">
+    <div class="work-header">
+      <button class="btn-back" data-target="home">←</button>
+      <div class="work-title">✦ Humaniser le texte</div>
+    </div>
+
+    <div class="work-body">
+      <div style="display:flex;flex-direction:column;flex:1;gap:0.3rem;min-height:0;">
+        <label class="textarea-label">Texte généré par IA</label>
+        <textarea class="text-area" id="humanizeInput" placeholder="Collez ici le texte à humaniser…"></textarea>
+        <div class="char-count" id="humanizeCount">0 caractères</div>
+      </div>
+
+      <button class="btn-run btn-humanize" id="btnHumanize">
+        <span>Humaniser</span>
+      </button>
+
+      <div id="humanizeResult" style="display:none;">
+        <div class="result-panel">
+          <div class="result-header">
+            <span class="result-label">Résultat humanisé</span>
+            <button class="btn-copy" id="btnCopyHumanize">Copier</button>
+          </div>
+          <div class="result-text" id="humanizeOutput"></div>
+        </div>
+      </div>
+      <div id="humanizeError" style="display:none;" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: DETECT ═══ -->
+  <div class="screen" id="screen-detect">
+    <div class="work-header">
+      <button class="btn-back" data-target="home">←</button>
+      <div class="work-title">◎ Détecter l'IA</div>
+    </div>
+
+    <div class="work-body">
+      <div style="display:flex;flex-direction:column;flex:1;gap:0.3rem;min-height:0;">
+        <label class="textarea-label">Texte à analyser</label>
+        <textarea class="text-area" id="detectInput" placeholder="Collez ici le texte à analyser…"></textarea>
+        <div class="char-count" id="detectCount">0 caractères</div>
+      </div>
+
+      <button class="btn-run btn-detect" id="btnDetect">
+        <span>Analyser</span>
+      </button>
+
+      <div id="detectResult" style="display:none;">
+        <div class="result-panel">
+          <div class="result-header">
+            <span class="result-label">Analyse</span>
+          </div>
+          <div class="detect-bars">
+            <div class="detect-row bar-human">
+              <div class="detect-meta">
+                <span class="detect-name" style="color:#6ee7b7;">Humain</span>
+                <span class="detect-pct" id="pctHuman" style="color:#6ee7b7;">—</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barHuman" style="width:0%"></div></div>
+            </div>
+            <div class="detect-row bar-ai">
+              <div class="detect-meta">
+                <span class="detect-name" style="color:#fca5a5;">IA</span>
+                <span class="detect-pct" id="pctAI" style="color:#fca5a5;">—</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barAI" style="width:0%"></div></div>
+            </div>
+            <div class="detect-row bar-mixed">
+              <div class="detect-meta">
+                <span class="detect-name" style="color:#fcd34d;">Mixte</span>
+                <span class="detect-pct" id="pctMixed" style="color:#fcd34d;">—</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barMixed" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="detect-verdict" id="detectVerdict"></div>
+        </div>
+      </div>
+      <div id="detectError" style="display:none;" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: WRITE ═══ -->
+  <div class="screen" id="screen-write">
+    <div class="work-header">
+      <button class="btn-back" data-target="home">←</button>
+      <div class="work-title">✎ Écrire humain</div>
+    </div>
+
+    <div class="work-body">
+      <div>
+        <label class="textarea-label">Votre demande</label>
+        <div class="prompt-row">
+          <input
+            class="prompt-input"
+            id="writePrompt"
+            type="text"
+            placeholder="Ex : un email de relance client, un résumé de réunion…"
+          />
+          <button class="btn-run btn-write" id="btnWrite" style="white-space:nowrap;flex-shrink:0;">
+            <span>Générer</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="write-result-wrap" id="writeResultWrap" style="display:none;">
+        <div class="result-panel" style="flex:1;overflow:hidden;">
+          <div class="result-header">
+            <span class="result-label">Texte humain généré</span>
+            <button class="btn-copy" id="btnCopyWrite">Copier</button>
+          </div>
+          <div class="result-text" id="writeOutput" style="max-height:none;flex:1;"></div>
+        </div>
+      </div>
+      <div id="writeError" style="display:none;" class="error-msg"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== STATE =====
+let apiKey = localStorage.getItem('azur_key') || '';
+
+// ===== NAVIGATION =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+document.querySelectorAll('.btn-back').forEach(btn => {
+  btn.addEventListener('click', () => showScreen(btn.dataset.target));
+});
+
+document.querySelectorAll('.mode-card').forEach(card => {
+  card.addEventListener('click', () => showScreen(card.dataset.mode));
+});
+
+document.getElementById('keyBadge').addEventListener('click', () => showScreen('key'));
+
+// ===== KEY ENTRY =====
+if (apiKey) showScreen('home');
+
+document.getElementById('btnEnter').addEventListener('click', () => {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val.startsWith('sk-')) {
+    alert('Clé invalide. Elle doit commencer par sk-ant-...');
+    return;
+  }
+  apiKey = val;
+  localStorage.setItem('azur_key', apiKey);
+  showScreen('home');
+});
+
+document.getElementById('apiKeyInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('btnEnter').click();
+});
+
+// ===== CHAR COUNTS =====
+function bindCharCount(inputId, countId) {
+  const inp = document.getElementById(inputId);
+  const cnt = document.getElementById(countId);
+  inp.addEventListener('input', () => {
+    cnt.textContent = inp.value.length + ' caractères';
+  });
+}
+bindCharCount('humanizeInput', 'humanizeCount');
+bindCharCount('detectInput', 'detectCount');
+
+// ===== COPY BUTTON =====
+function bindCopy(btnId, sourceId) {
+  const btn = document.getElementById(btnId);
+  btn.addEventListener('click', () => {
+    const text = document.getElementById(sourceId).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copié ✓';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copier'; btn.classList.remove('copied'); }, 2000);
+    });
+  });
+}
+bindCopy('btnCopyHumanize', 'humanizeOutput');
+bindCopy('btnCopyWrite', 'writeOutput');
+
+// ===== API CALL =====
+async function callClaude(systemPrompt, userMessage) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1800,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userMessage }]
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Erreur API (${res.status})`);
+  }
+  const data = await res.json();
+  return data.content.map(b => b.text || '').join('');
+}
+
+// ===== LOADING STATE =====
+function setLoading(btn, loading) {
+  if (loading) {
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div>';
+  } else {
+    btn.disabled = false;
+  }
+}
+
+// ===== HUMANIZE =====
+const HUMANIZE_SYSTEM = `You are a writing editor. Transform AI-generated text to sound authentically human, bypassing AI detectors. 
+
+Apply these humanization techniques:
+- Remove AI vocabulary: "delve", "tapestry", "vibrant", "crucial", "pivotal", "testament", "underscore", "showcase", "foster", "garner", "highlight", "landscape" (abstract), "intricate", "enduring", "enhance", "align with"
+- Remove em dash overuse — use commas or periods instead
+- Break the rule of three (don't always list exactly 3 things)
+- Replace vague attributions ("experts say", "studies show") with specific or none
+- Eliminate promotional puffery ("groundbreaking", "nestled", "breathtaking")
+- Remove copula avoidance ("serves as", "stands as") → use "is"/"are"
+- Cut filler phrases ("In order to", "It is important to note that")
+- Remove superficial -ing endings tacked on for fake depth
+- No excessive hedging ("could potentially possibly")
+- No negative parallelism ("It's not just X; it's Y")
+- No generic positive conclusions ("The future looks bright")
+- Vary sentence length naturally — short punchy ones, then longer ones
+- Add a natural voice: opinions, slight uncertainty, personality
+- Use "I" when appropriate
+- Let some imperfection in — humans aren't perfectly structured
+- Remove any bold headers from bullet lists, convert to prose
+
+Output ONLY the humanized text, nothing else. No explanation, no preamble, no "Here is the humanized version".`;
+
+document.getElementById('btnHumanize').addEventListener('click', async () => {
+  const text = document.getElementById('humanizeInput').value.trim();
+  if (!text) return;
+  const btn = document.getElementById('btnHumanize');
+  const resDiv = document.getElementById('humanizeResult');
+  const errDiv = document.getElementById('humanizeError');
+  resDiv.style.display = 'none';
+  errDiv.style.display = 'none';
+
+  setLoading(btn, true);
+  try {
+    const result = await callClaude(HUMANIZE_SYSTEM, text);
+    document.getElementById('humanizeOutput').textContent = result.trim();
+    resDiv.style.display = 'block';
+  } catch(e) {
+    errDiv.textContent = e.message;
+    errDiv.style.display = 'block';
+  } finally {
+    btn.innerHTML = '<span>Humaniser</span>';
+    btn.disabled = false;
+  }
+});
+
+// ===== DETECT =====
+const DETECT_SYSTEM = `You are an AI text detector. Analyze the given text and determine what percentage is:
+- Human written (natural, varied, with personality and imperfections)
+- AI generated (formulaic, uses AI vocabulary, perfect structure)  
+- Mixed (combination of both)
+
+The three percentages must add up to exactly 100.
+
+Respond ONLY with valid JSON in this exact format, nothing else:
+{"human": NUMBER, "ai": NUMBER, "mixed": NUMBER, "verdict": "SHORT EXPLANATION IN FRENCH (2-3 sentences max, honest and direct)"}
+
+Base your analysis on:
+- Presence of AI vocabulary words (delve, tapestry, vibrant, crucial, pivotal, testament, etc.)
+- Em dash overuse
+- Perfect rule-of-three structures
+- Promotional/puffery language
+- Vague attributions
+- Formulaic structure
+- Sentence length variation
+- Presence of personality/voice
+- Natural imperfections
+- Copula avoidance (serves as, stands as)`;
+
+document.getElementById('btnDetect').addEventListener('click', async () => {
+  const text = document.getElementById('detectInput').value.trim();
+  if (!text) return;
+  const btn = document.getElementById('btnDetect');
+  const resDiv = document.getElementById('detectResult');
+  const errDiv = document.getElementById('detectError');
+  resDiv.style.display = 'none';
+  errDiv.style.display = 'none';
+
+  setLoading(btn, true);
+  try {
+    const raw = await callClaude(DETECT_SYSTEM, text);
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const data = JSON.parse(clean);
+
+    document.getElementById('pctHuman').textContent = data.human + '%';
+    document.getElementById('pctAI').textContent = data.ai + '%';
+    document.getElementById('pctMixed').textContent = data.mixed + '%';
+    document.getElementById('barHuman').style.width = data.human + '%';
+    document.getElementById('barAI').style.width = data.ai + '%';
+    document.getElementById('barMixed').style.width = data.mixed + '%';
+
+    const verdict = document.getElementById('detectVerdict');
+    verdict.textContent = data.verdict;
+    if (data.human >= 60) {
+      verdict.style.background = 'rgba(16,185,129,0.08)';
+      verdict.style.border = '1px solid rgba(16,185,129,0.2)';
+      verdict.style.color = '#6ee7b7';
+    } else if (data.ai >= 60) {
+      verdict.style.background = 'rgba(239,68,68,0.08)';
+      verdict.style.border = '1px solid rgba(239,68,68,0.2)';
+      verdict.style.color = '#fca5a5';
+    } else {
+      verdict.style.background = 'rgba(245,158,11,0.08)';
+      verdict.style.border = '1px solid rgba(245,158,11,0.2)';
+      verdict.style.color = '#fcd34d';
+    }
+
+    resDiv.style.display = 'block';
+  } catch(e) {
+    errDiv.textContent = 'Erreur d\'analyse : ' + e.message;
+    errDiv.style.display = 'block';
+  } finally {
+    btn.innerHTML = '<span>Analyser</span>';
+    btn.disabled = false;
+  }
+});
+
+// ===== WRITE HUMAN =====
+const WRITE_SYSTEM = `You are a human writer. Write the requested content as a real human would — NOT as an AI.
+
+Rules for writing like a human:
+- Vary sentence length naturally. Short punchy sentences. Then ones that wander a bit before landing somewhere.
+- Have actual opinions when relevant, not neutral reporting
+- Use "I" when it fits the content type
+- Acknowledge uncertainty or mixed feelings when genuine
+- Let some imperfection in — not every paragraph needs to be perfectly structured
+- NO AI vocabulary: no "delve", "tapestry", "vibrant" (abstract), "crucial", "pivotal", "testament", "underscore", "showcase", "foster", "garner", "intricate", "enduring", "enhance", "align with", "landscape" (abstract)
+- NO em dash overuse
+- NO rule of three forcing
+- NO promotional puffery
+- NO vague attributions
+- NO "In conclusion, the future looks bright" endings
+- NO sycophantic openers ("Great question!")
+- NO bold bullet lists with headers
+- Use contractions naturally (it's, don't, I've, etc.)
+- Be specific, not vague
+
+Write ONLY the content requested. No preamble, no "Here is your text", no explanation after.`;
+
+document.getElementById('btnWrite').addEventListener('click', async () => {
+  const prompt = document.getElementById('writePrompt').value.trim();
+  if (!prompt) return;
+  const btn = document.getElementById('btnWrite');
+  const resWrap = document.getElementById('writeResultWrap');
+  const errDiv = document.getElementById('writeError');
+  resWrap.style.display = 'none';
+  errDiv.style.display = 'none';
+
+  setLoading(btn, true);
+  try {
+    const result = await callClaude(WRITE_SYSTEM, prompt);
+    document.getElementById('writeOutput').textContent = result.trim();
+    resWrap.style.display = 'flex';
+  } catch(e) {
+    errDiv.textContent = e.message;
+    errDiv.style.display = 'block';
+  } finally {
+    btn.innerHTML = '<span>Générer</span>';
+    btn.disabled = false;
+  }
+});
+
+// Service Worker registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
